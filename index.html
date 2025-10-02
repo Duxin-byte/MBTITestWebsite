@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI人格测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --secondary: #4A44B5;
+            --accent: #FF6584;
+            --light: #F8F9FA;
+            --dark: #343A40;
+            --gray: #6C757D;
+            --success: #28A745;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .intro-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .intro-section h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .intro-section p {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .test-section {
+            display: none;
+        }
+
+        .progress-container {
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .question-card {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .question-number {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.05);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .result-section {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .result-type {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .result-description {
+            text-align: left;
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .traits {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .trait {
+            background: white;
+            border-radius: 50px;
+            padding: 0.7rem 1.5rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .restart-btn {
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .result-type {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h1>MBTI人格测试</h1>
+            <p>发现真实的自己，了解你的性格类型</p>
+        </header>
+
+        <div class="content">
+            <div class="intro-section" id="intro-section">
+                <h2>欢迎参加MBTI人格测试</h2>
+                <p>MBTI（Myers-Briggs Type Indicator）是一种迫选型、自我报告式的人格测评工具，用以衡量和描述人们在获取信息、作出决策、对待生活等方面的心理活动规律和不同的人格类型表现。</p>
+                <p>本测试包含20道题目，预计需要10-15分钟完成。请根据你的第一反应选择最符合你的选项。</p>
+                <button class="btn" id="start-btn">开始测试</button>
+            </div>
+
+            <div class="test-section" id="test-section">
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span>测试进度</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-number" id="question-number">问题 1/20</div>
+                    <div class="question-text" id="question-text">你通常更喜欢：</div>
+                    <div class="options">
+                        <div class="option" data-value="E">与一群人共度时光</div>
+                        <div class="option" data-value="I">独自一人或与少数亲密朋友相处</div>
+                    </div>
+                </div>
+
+                <div class="navigation">
+                    <button class="btn" id="prev-btn" disabled><i class="fas fa-arrow-left"></i> 上一题</button>
+                    <button class="btn" id="next-btn">下一题 <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div class="result-section" id="result-section">
+                <div class="result-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <h2 class="result-title">你的测试结果</h2>
+                <div class="result-type" id="result-type">ENFP</div>
+                <div class="result-description" id="result-description">
+                    <p>ENFP类型的人充满热情，富有想象力。能够很快地将事情和信息联系起来，然后很自信地根据自己的判断解决问题。非常需要别人的肯定，又乐于欣赏和支持别人。灵活、自然不做作，有很强的即兴发挥的能力，言语流畅。</p>
+                    <p>ENFP型的人充满热情并富于新思想。他们积极、自觉、有创造力而且很自信，他们有头脑并对可能性有很强的感觉。他们把人生看成一部令人兴奋的戏剧。因为ENFP型的人对可能性很感兴趣，所以他们了解所有事物中的深远意义，喜欢许多可供选择的事物的存在。</p>
+                </div>
+                <div class="traits">
+                    <div class="trait">热情</div>
+                    <div class="trait">富有想象力</div>
+                    <div class="trait">即兴发挥</div>
+                    <div class="trait">充满新思想</div>
+                    <div class="trait">积极自觉</div>
+                </div>
+                <button class="btn restart-btn" id="restart-btn">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2023 MBTI人格测试 | 本测试仅供参考，不构成专业心理评估</p>
+    </footer>
+
+    <script>
+        // 测试问题数据
+        const questions = [
+            {
+                text: "你通常更喜欢：",
+                options: [
+                    { text: "与一群人共度时光", value: "E" },
+                    { text: "独自一人或与少数亲密朋友相处", value: "I" }
+                ]
+            },
+            {
+                text: "当学习新事物时，你倾向于：",
+                options: [
+                    { text: "关注具体事实和细节", value: "S" },
+                    { text: "关注整体概念和可能性", value: "N" }
+                ]
+            },
+            {
+                text: "做决定时，你更注重：",
+                options: [
+                    { text: "逻辑、客观分析", value: "T" },
+                    { text: "价值观和人际关系", value: "F" }
+                ]
+            },
+            {
+                text: "你的生活方式更倾向于：",
+                options: [
+                    { text: "有计划、有条理", value: "J" },
+                    { text: "灵活、随性", value: "P" }
+                ]
+            },
+            {
+                text: "在社交场合中，你通常：",
+                options: [
+                    { text: "主动与他人交谈", value: "E" },
+                    { text: "等待别人先开口", value: "I" }
+                ]
+            },
+            {
+                text: "你更相信：",
+                options: [
+                    { text: "实际经验", value: "S" },
+                    { text: "直觉和灵感", value: "N" }
+                ]
+            },
+            {
+                text: "当批评别人时，你更可能：",
+                options: [
+                    { text: "直接指出问题", value: "T" },
+                    { text: "委婉表达以免伤害感情", value: "F" }
+                ]
+            },
+            {
+                text: "你更喜欢的工作方式是：",
+                options: [
+                    { text: "按计划逐步完成", value: "J" },
+                    { text: "灵活应对，最后期限前完成", value: "P" }
+                ]
+            },
+            {
+                text: "当你感到疲惫时，你倾向于：",
+                options: [
+                    { text: "与他人相处来恢复精力", value: "E" },
+                    { text: "独处来恢复精力", value: "I" }
+                ]
+            },
+            {
+                text: "你更注重：",
+                options: [
+                    { text: "现实和实际情况", value: "S" },
+                    { text: "可能性和未来展望", value: "N" }
+                ]
+            },
+            {
+                text: "在团队中，你更重视：",
+                options: [
+                    { text: "公平和客观标准", value: "T" },
+                    { text: "和谐与共识", value: "F" }
+                ]
+            },
+            {
+                text: "你更喜欢：",
+                options: [
+                    { text: "确定性和 closure", value: "J" },
+                    { text: "开放性和灵活性", value: "P" }
+                ]
+            },
+            {
+                text: "你通常被认为是：",
+                options: [
+                    { text: "健谈和外向的", value: "E" },
+                    { text: "安静和保留的", value: "I" }
+                ]
+            },
+            {
+                text: "你更倾向于：",
+                options: [
+                    { text: "关注当下现实", value: "S" },
+                    { text: "想象未来可能性", value: "N" }
+                ]
+            },
+            {
+                text: "当做出重要决定时，你更依赖：",
+                options: [
+                    { text: "逻辑分析", value: "T" },
+                    { text: "个人价值观", value: "F" }
+                ]
+            },
+            {
+                text: "你更喜欢的生活状态是：",
+                options: [
+                    { text: "有计划和组织的", value: "J" },
+                    { text: "自发和灵活的", value: "P" }
+                ]
+            },
+            {
+                text: "在聚会中，你通常：",
+                options: [
+                    { text: "认识很多新朋友", value: "E" },
+                    { text: "只与熟悉的人交谈", value: "I" }
+                ]
+            },
+            {
+                text: "你更相信：",
+                options: [
+                    { text: "实际经验", value: "S" },
+                    { text: "直觉感受", value: "N" }
+                ]
+            },
+            {
+                text: "当有人向你倾诉问题时，你更可能：",
+                options: [
+                    { text: "分析问题并提供解决方案", value: "T" },
+                    { text: "提供情感支持和理解", value: "F" }
+                ]
+            },
+            {
+                text: "你更倾向于：",
+                options: [
+                    { text: "提前做决定并坚持", value: "J" },
+                    { text: "保持开放，直到最后一刻", value: "P" }
+                ]
+            }
+        ];
+
+        // 测试结果描述
+        const typeDescriptions = {
+            "ISTJ": {
+                title: "物流师",
+                description: "ISTJ类型的人安静、严肃，通过全面性和可靠性获得成功。实际，有责任感。决定有逻辑性，并一步步地朝着目标前进，不易分心。喜欢将工作、家庭和生活都安排得井井有条。重视传统和忠诚。"
+            },
+            "ISFJ": {
+                title: "守护者",
+                description: "ISFJ类型的人安静、友好、有责任感和良知。坚定地致力于完成他们的义务。全面、勤勉、精确、忠诚、体贴，留心和记得他们重视的人的小细节，关心他们的感受。努力把工作和家庭环境营造得有序而温馨。"
+            },
+            "INFJ": {
+                title: "提倡者",
+                description: "INFJ类型的人寻求思想、关系、物质等之间的意义和联系。希望了解什么能够激励人，对人有很强的洞察力。有责任心，坚持自己的价值观。对于怎样更好地服务大众有清晰的远景。在目标的实现过程中有计划而且果断坚定。"
+            },
+            "INTJ": {
+                title: "建筑师",
+                description: "INTJ类型的人在实现自己的想法和达成自己的目标时有创新的想法和非凡的动力。能很快洞察到外界事物间的规律并形成长期的远景计划。一旦决定做一件事就会开始规划并直到完成为止。多疑、独立，对于自己和他人能力和表现的要求都非常高。"
+            },
+            "ISTP": {
+                title: "鉴赏家",
+                description: "ISTP类型的人灵活、忍耐力强，是个安静的观察者直到有问题发生，就会马上行动，找到实用的解决方法。分析事物运作的原理，能从大量的信息中很快地找到关键的症结所在。对于原因和结果感兴趣，用逻辑的方式处理问题，重视效率。"
+            },
+            "ISFP": {
+                title: "探险家",
+                description: "ISFP类型的人安静、友好、敏感、和善。享受当前。喜欢有自己的空间，喜欢按照自己的时间表工作。对于自己的价值观和自己觉得重要的人非常忠诚，有责任心。不喜欢争论和冲突。不会将自己的观念和价值观强加到别人身上。"
+            },
+            "INFP": {
+                title: "调停者",
+                description: "INFP类型的人理想主义，对于自己的价值观和自己觉得重要的人非常忠诚。希望外部的生活和自己内心的价值观是统一的。好奇心重，很快能看到事情的可能性，能成为实现想法的催化剂。寻求理解别人和帮助他们实现潜能。适应力强，灵活，善于接受，除非是有悖于自己的价值观的。"
+            },
+            "INTP": {
+                title: "逻辑学家",
+                description: "INTP类型的人对于自己感兴趣的任何事物都寻求找到合理的解释。喜欢理论性的和抽象的事物，热衷于思考而非社交活动。安静、内向、灵活、适应力强。对于自己感兴趣的领域有超凡的集中精力深度解决问题的能力。多疑，有时会有点挑剔，喜欢分析。"
+            },
+            "ESTP": {
+                title: "企业家",
+                description: "ESTP类型的人灵活、忍耐力强，实际，注重结果。觉得理论和抽象的解释非常无趣。喜欢积极地采取行动解决问题。注重当前，自然不做作，享受和他人在一起的时刻。喜欢物质享受和时尚。学习新事物最有效的方式是通过亲身感受和练习。"
+            },
+            "ESFP": {
+                title: "表演者",
+                description: "ESFP类型的人外向、友好、接受力强。热爱生活、人类和物质上的享受。喜欢和别人一起将事情做成功。在工作中讲究常识和实用性，并使工作显得有趣。灵活、自然不做作，对于新的任何事物都能很快地适应。学习新事物最有效的方式是和他人一起尝试。"
+            },
+            "ENFP": {
+                title: "竞选者",
+                description: "ENFP类型的人充满热情，富有想象力。能够很快地将事情和信息联系起来，然后很自信地根据自己的判断解决问题。非常需要别人的肯定，又乐于欣赏和支持别人。灵活、自然不做作，有很强的即兴发挥的能力，言语流畅。"
+            },
+            "ENTP": {
+                title: "辩论家",
+                description: "ENTP类型的人反应快、睿智，有激励别人的能力，警觉性强、直言不讳。在解决新的、具有挑战性的问题时机智而有策略。善于找出理论上的可能性，然后再用战略的眼光分析。善于理解别人。不喜欢例行公事，很少会用相同的方法做相同的事情，倾向于一个接一个的发展新的爱好。"
+            },
+            "ESTJ": {
+                title: "总经理",
+                description: "ESTJ类型的人实际、现实主义。果断，一旦下决心就会马上行动。善于将项目和人组织起来将事情完成，并尽可能用最有效率的方法得到结果。注重日常的细节。有一套非常清晰的逻辑标准，有系统性地遵循，并希望他人也同样遵循。在实施计划时强而有力。"
+            },
+            "ESFJ": {
+                title: "执政官",
+                description: "ESFJ类型的人热心肠、有责任心、合作。希望周边的环境温馨而和谐，并为此果断地执行。喜欢和他人一起精确定时地完成任务。事无巨细都会保持忠诚。能体察到他人在日常生活中的所需并竭尽全力帮助。希望自己和自己的所为能受到他人的认可和赏识。"
+            },
+            "ENFJ": {
+                title: "主人公",
+                description: "ENFJ类型的人敏感、责任心强，非常关注他人的情绪、需求和动机。善于发现他人的潜能，并希望能帮助他们实现。能成为个人或群体成长和进步的催化剂。忠诚，对于赞扬和批评都会积极地回应。友善、好社交。在团体中能很好地帮助他人，并有鼓舞他人的领导能力。"
+            },
+            "ENTJ": {
+                title: "指挥官",
+                description: "ENTJ类型的人坦诚、果断，有天生的领导能力。能很快看到公司/组织程序和政策中的不合理性和低效能性，发展并实施有效和全面的系统来解决问题。善于做长期的计划和目标的设定。通常见多识广，博览群书，喜欢拓展自己的知识面并将此分享给他人。在陈述自己的想法时非常强而有力。"
+            }
+        };
+
+        // DOM元素
+        const introSection = document.getElementById('intro-section');
+        const testSection = document.getElementById('test-section');
+        const resultSection = document.getElementById('result-section');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const progress = document.getElementById('progress');
+        const progressPercent = document.getElementById('progress-percent');
+        const resultType = document.getElementById('result-type');
+        const resultDescription = document.getElementById('result-description');
+
+        // 测试状态
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        let typeCounts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        // 初始化事件监听
+        startBtn.addEventListener('click', startTest);
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartTest);
+
+        // 开始测试
+        function startTest() {
+            introSection.style.display = 'none';
+            testSection.style.display = 'block';
+            updateQuestion();
+        }
+
+        // 更新问题
+        function updateQuestion() {
+            const question = questions[currentQuestion];
+            questionNumber.textContent = `问题 ${currentQuestion + 1}/${questions.length}`;
+            questionText.textContent = question.text;
+            
+            // 清空选项
+            const optionsContainer = document.querySelector('.options');
+            optionsContainer.innerHTML = '';
+            
+            // 添加选项
+            question.options.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (answers[currentQuestion] === option.value) {
+                    optionElement.classList.add('selected');
+                }
+                optionElement.textContent = option.text;
+                optionElement.dataset.value = option.value;
+                optionElement.addEventListener('click', () => selectOption(optionElement));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新进度
+            const progressValue = ((currentQuestion + 1) / questions.length) * 100;
+            progress.style.width = `${progressValue}%`;
+            progressPercent.textContent = `${Math.round(progressValue)}%`;
+            
+            // 更新按钮状态
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? '查看结果' : '下一题 <i class="fas fa-arrow-right"></i>';
+        }
+
+        // 选择选项
+        function selectOption(optionElement) {
+            // 移除其他选项的选中状态
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // 选中当前选项
+            optionElement.classList.add('selected');
+            
+            // 保存答案
+            answers[currentQuestion] = optionElement.dataset.value;
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                updateQuestion();
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (answers[currentQuestion] === null) {
+                alert('请选择一个选项');
+                return;
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                updateQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 重置计数
+            typeCounts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            
+            // 统计每个维度的选择
+            answers.forEach(answer => {
+                if (answer) {
+                    typeCounts[answer]++;
+                }
+            });
+            
+            // 确定类型
+            const type = 
+                (typeCounts.E > typeCounts.I ? 'E' : 'I') +
+                (typeCounts.S > typeCounts.N ? 'S' : 'N') +
+                (typeCounts.T > typeCounts.F ? 'T' : 'F') +
+                (typeCounts.J > typeCounts.P ? 'J' : 'P');
+            
+            // 显示结果
+            showResult(type);
+        }
+
+        // 显示结果
+        function showResult(type) {
+            testSection.style.display = 'none';
+            resultSection.style.display = 'block';
+            
+            resultType.textContent = type;
+            
+            const description = typeDescriptions[type];
+            if (description) {
+                resultDescription.innerHTML = `<p>${description.description}</p>`;
+            } else {
+                resultDescription.innerHTML = `<p>抱歉，没有找到对应类型 ${type} 的描述。</p>`;
+            }
+        }
+
+        // 重新测试
+        function restartTest() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            typeCounts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            
+            resultSection.style.display = 'none';
+            introSection.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
